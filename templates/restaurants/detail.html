@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ restaurant.name }} - Restaurant Manager{% endblock %}
+
+{% block page_title %}{{ restaurant.name }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-center">
+            {% if restaurant.logo %}
+            <img src="{{ restaurant.logo.url }}" class="w-16 h-16 rounded-xl object-cover mr-4" alt="">
+            {% else %}
+            <div class="w-16 h-16 bg-indigo-100 rounded-xl flex items-center justify-center mr-4">
+                <i class="fas fa-store text-indigo-600 text-2xl"></i>
+            </div>
+            {% endif %}
+            <div>
+                <h2 class="text-2xl font-bold text-gray-900">{{ restaurant.name }}</h2>
+                <span
+                    class="px-2 py-1 text-xs font-medium rounded-full {% if restaurant.is_active %}bg-green-100 text-green-800{% else %}bg-gray-100 text-gray-600{% endif %}">
+                    {% if restaurant.is_active %}Active{% else %}Inactive{% endif %}
+                </span>
+            </div>
+        </div>
+        <div class="flex gap-3">
+            <a href="{% url 'restaurants:update' restaurant.pk %}"
+                class="inline-flex items-center px-4 py-2 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition">
+                <i class="fas fa-edit mr-2"></i>Edit
+            </a>
+            <a href="{% url 'restaurants:toggle' restaurant.pk %}"
+                class="inline-flex items-center px-4 py-2 {% if restaurant.is_active %}bg-red-600 hover:bg-red-700{% else %}bg-green-600 hover:bg-green-700{% endif %} text-white font-medium rounded-lg transition">
+                <i class="fas fa-power-off mr-2"></i>
+                {% if restaurant.is_active %}
+                Deactivate
+                {% else %}
+                Activate
+                {% endif %}
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl p-4 border border-gray-100">
+            <p class="text-sm text-gray-500">Tables</p>
+            <p class="text-2xl font-bold text-gray-900">{{ tables_count }}</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-gray-100">
+            <p class="text-sm text-gray-500">Employees</p>
+            <p class="text-2xl font-bold text-gray-900">{{ employees_count }}</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-gray-100">
+            <p class="text-sm text-gray-500">Categories</p>
+            <p class="text-2xl font-bold text-gray-900">{{ categories_count }}</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-gray-100">
+            <p class="text-sm text-gray-500">Active Orders</p>
+            <p class="text-2xl font-bold text-gray-900">{{ restaurant.active_orders }}</p>
+        </div>
+    </div>
+
+    <!-- Details -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Restaurant Details</h3>
+        <dl class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <dt class="text-sm text-gray-500">Address</dt>
+                <dd class="mt-1 text-gray-900">{{ restaurant.address }}</dd>
+            </div>
+            <div>
+                <dt class="text-sm text-gray-500">Contact</dt>
+                <dd class="mt-1 text-gray-900">{{ restaurant.phone }}<br>{{ restaurant.email }}</dd>
+            </div>
+            <div>
+                <dt class="text-sm text-gray-500">Timings</dt>
+                <dd class="mt-1 text-gray-900">{{ restaurant.opening_time|time:"h:i A" }} - {{
+                    restaurant.closing_time|time:"h:i A" }}</dd>
+            </div>
+            <div>
+                <dt class="text-sm text-gray-500">GST Number</dt>
+                <dd class="mt-1 text-gray-900">{{ restaurant.gst_number|default:"Not provided" }}</dd>
+            </div>
+        </dl>
+    </div>
+
+    <!-- Quick links -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <a href="{% url 'tables:list' %}"
+            class="bg-white rounded-xl p-4 border border-gray-100 hover:border-indigo-300 hover:shadow-md transition group">
+            <i class="fas fa-th-large text-2xl text-indigo-600 mb-2"></i>
+            <p class="font-medium text-gray-900">Manage Tables</p>
+        </a>
+        <a href="{% url 'menu:item_list' %}"
+            class="bg-white rounded-xl p-4 border border-gray-100 hover:border-indigo-300 hover:shadow-md transition group">
+            <i class="fas fa-book-open text-2xl text-indigo-600 mb-2"></i>
+            <p class="font-medium text-gray-900">View Menu</p>
+        </a>
+        <a href="{% url 'employees:list' %}"
+            class="bg-white rounded-xl p-4 border border-gray-100 hover:border-indigo-300 hover:shadow-md transition group">
+            <i class="fas fa-user-tie text-2xl text-indigo-600 mb-2"></i>
+            <p class="font-medium text-gray-900">Employees</p>
+        </a>
+        <a href="{% url 'orders:list' %}"
+            class="bg-white rounded-xl p-4 border border-gray-100 hover:border-indigo-300 hover:shadow-md transition group">
+            <i class="fas fa-clipboard-list text-2xl text-indigo-600 mb-2"></i>
+            <p class="font-medium text-gray-900">Orders</p>
+        </a>
+    </div>
+</div>
+{% endblock %}

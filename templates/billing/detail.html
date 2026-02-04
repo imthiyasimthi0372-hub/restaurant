@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}{{ bill.bill_number }} - Restaurant Manager{% endblock %}
+
+{% block page_title %}{{ bill.bill_number }}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <a href="{% url 'billing:list' %}"
+                class="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <div>
+                <h2 class="text-2xl font-bold text-gray-900">{{ bill.bill_number }}</h2>
+                <p class="text-gray-500">Order #{{ bill.order.id }} • {{ bill.created_at|date:"M d, Y h:i A" }}</p>
+            </div>
+        </div>
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
+            {% if bill.is_paid %}bg-green-100 text-green-800{% else %}bg-orange-100 text-orange-800{% endif %}">
+            {% if bill.is_paid %}<i class="fas fa-check-circle mr-2"></i>Paid{% else %}<i
+                class="fas fa-clock mr-2"></i>Pending{% endif %}
+        </span>
+    </div>
+
+    <!-- Bill details -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <!-- Order info -->
+        <div class="px-6 py-4 bg-gray-50 border-b border-gray-100 grid grid-cols-3 gap-4">
+            <div>
+                <p class="text-sm text-gray-500">Table</p>
+                <p class="font-medium text-gray-900">{{ bill.order.table.table_number }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500">Customer</p>
+                <p class="font-medium text-gray-900">{{ bill.order.customer.name|default:"Walk-in" }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500">Items</p>
+                <p class="font-medium text-gray-900">{{ bill.order.items.count }}</p>
+            </div>
+        </div>
+
+        <!-- Items -->
+        <div class="divide-y divide-gray-100">
+            {% for item in bill.order.items.all %}
+            <div class="px-6 py-4 flex items-center justify-between">
+                <div>
+                    <p class="font-medium text-gray-900">{{ item.menu_item.name|default:"Deleted Item" }}</p>
+                    <p class="text-sm text-gray-500">{{ item.quantity }} × ₹{{ item.price }}</p>
+                </div>
+                <p class="font-semibold text-gray-900">₹{{ item.total }}</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Totals -->
+        <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 space-y-2">
+            <div class="flex justify-between text-gray-600">
+                <span>Subtotal</span>
+                <span>₹{{ bill.subtotal|floatformat:2 }}</span>
+            </div>
+            <div class="flex justify-between text-gray-600">
+                <span>Tax ({{ bill.tax_percent }}%)</span>
+                <span>₹{{ bill.tax_amount|floatformat:2 }}</span>
+            </div>
+            {% if bill.service_charge > 0 %}
+            <div class="flex justify-between text-gray-600">
+                <span>Service Charge ({{ bill.service_charge_percent }}%)</span>
+                <span>₹{{ bill.service_charge|floatformat:2 }}</span>
+            </div>
+            {% endif %}
+            {% if bill.discount > 0 %}
+            <div class="flex justify-between text-green-600">
+                <span>Discount</span>
+                <span>-₹{{ bill.discount|floatformat:2 }}</span>
+            </div>
+            {% endif %}
+            <div class="flex justify-between text-xl font-bold text-gray-900 pt-2 border-t border-gray-200">
+                <span>Grand Total</span>
+                <span>₹{{ bill.grand_total|floatformat:2 }}</span>
+            </div>
+        </div>
+    </div>
+
+    {% if not bill.is_paid %}
+    <!-- Payment -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Process Payment</h3>
+        <form method="post" action="{% url 'billing:pay' bill.pk %}" class="space-y-4">
+            {% csrf_token %}
+            <div class="grid grid-cols-3 gap-4">
+                <label
+                    class="relative flex flex-col items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-indigo-300 transition">
+                    <input type="radio" name="payment_method" value="cash" class="sr-only peer" required>
+                    <i class="fas fa-money-bill-wave text-2xl text-gray-400 peer-checked:text-indigo-600 mb-2"></i>
+                    <span class="font-medium text-gray-700 peer-checked:text-indigo-600">Cash</span>
+                    <span class="absolute top-2 right-2 hidden peer-checked:block"><i
+                            class="fas fa-check-circle text-indigo-600"></i></span>
+                </label>
+                <label
+                    class="relative flex flex-col items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-indigo-300 transition">
+                    <input type="radio" name="payment_method" value="upi" class="sr-only peer">
+                    <i class="fas fa-mobile-alt text-2xl text-gray-400 peer-checked:text-indigo-600 mb-2"></i>
+                    <span class="font-medium text-gray-700 peer-checked:text-indigo-600">UPI</span>
+                    <span class="absolute top-2 right-2 hidden peer-checked:block"><i
+                            class="fas fa-check-circle text-indigo-600"></i></span>
+                </label>
+                <label
+                    class="relative flex flex-col items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-indigo-300 transition">
+                    <input type="radio" name="payment_method" value="card" class="sr-only peer">
+                    <i class="fas fa-credit-card text-2xl text-gray-400 peer-checked:text-indigo-600 mb-2"></i>
+                    <span class="font-medium text-gray-700 peer-checked:text-indigo-600">Card</span>
+                    <span class="absolute top-2 right-2 hidden peer-checked:block"><i
+                            class="fas fa-check-circle text-indigo-600"></i></span>
+                </label>
+            </div>
+            <button type="submit"
+                class="w-full py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition shadow-sm">
+                <i class="fas fa-check mr-2"></i>Confirm Payment - ₹{{ bill.grand_total|floatformat:2 }}
+            </button>
+        </form>
+    </div>
+    {% else %}
+    <!-- Paid info -->
+    <div class="bg-green-50 rounded-xl border border-green-200 p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="font-semibold text-green-800">Payment Received</p>
+                <p class="text-green-600">{{ bill.get_payment_method_display }} • {{ bill.paid_at|date:"M d, Y h:i A" }}
+                </p>
+            </div>
+            <div class="flex gap-3">
+                <a href="{% url 'billing:print' bill.pk %}" target="_blank"
+                    class="inline-flex items-center px-4 py-2 bg-white text-green-700 font-medium rounded-lg hover:bg-green-100 transition border border-green-300">
+                    <i class="fas fa-print mr-2"></i>Print Invoice
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

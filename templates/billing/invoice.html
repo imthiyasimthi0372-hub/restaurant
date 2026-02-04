@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice - {{ bill.bill_number }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @media print {
+            body {
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 p-8">
+    <!-- Print button -->
+    <div class="no-print max-w-md mx-auto mb-4 flex justify-between">
+        <a href="{% url 'billing:detail' bill.pk %}" class="text-indigo-600 hover:text-indigo-800">
+            ← Back to Bill
+        </a>
+        <button onclick="window.print()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
+            <i class="fas fa-print mr-2"></i>Print
+        </button>
+    </div>
+
+    <!-- Invoice -->
+    <div class="max-w-md mx-auto bg-white shadow-lg rounded-lg overflow-hidden">
+        <!-- Header -->
+        <div class="bg-indigo-600 text-white px-6 py-4 text-center">
+            <h1 class="text-xl font-bold">{{ restaurant.name }}</h1>
+            <p class="text-indigo-200 text-sm">{{ restaurant.address }}</p>
+            <p class="text-indigo-200 text-sm">{{ restaurant.phone }} | {{ restaurant.email }}</p>
+        </div>
+
+        <!-- Bill info -->
+        <div class="px-6 py-4 border-b border-gray-200">
+            <div class="flex justify-between text-sm">
+                <div>
+                    <p class="text-gray-500">Bill No.</p>
+                    <p class="font-medium">{{ bill.bill_number }}</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-gray-500">Date</p>
+                    <p class="font-medium">{{ bill.created_at|date:"d/m/Y h:i A" }}</p>
+                </div>
+            </div>
+            <div class="flex justify-between text-sm mt-2">
+                <div>
+                    <p class="text-gray-500">Table</p>
+                    <p class="font-medium">{{ bill.order.table.table_number }}</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-gray-500">Customer</p>
+                    <p class="font-medium">{{ bill.order.customer.name|default:"Walk-in" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Items -->
+        <div class="px-6 py-4">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="border-b border-gray-200">
+                        <th class="text-left py-2 text-gray-500 font-medium">Item</th>
+                        <th class="text-center py-2 text-gray-500 font-medium">Qty</th>
+                        <th class="text-right py-2 text-gray-500 font-medium">Price</th>
+                        <th class="text-right py-2 text-gray-500 font-medium">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in bill.order.items.all %}
+                    <tr class="border-b border-gray-100">
+                        <td class="py-2">{{ item.menu_item.name|default:"Item" }}</td>
+                        <td class="py-2 text-center">{{ item.quantity }}</td>
+                        <td class="py-2 text-right">₹{{ item.price }}</td>
+                        <td class="py-2 text-right">₹{{ item.total }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Totals -->
+        <div class="px-6 py-4 bg-gray-50 border-t border-gray-200">
+            <div class="space-y-1 text-sm">
+                <div class="flex justify-between">
+                    <span>Subtotal</span>
+                    <span>₹{{ bill.subtotal|floatformat:2 }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Tax ({{ bill.tax_percent }}%)</span>
+                    <span>₹{{ bill.tax_amount|floatformat:2 }}</span>
+                </div>
+                {% if bill.service_charge > 0 %}
+                <div class="flex justify-between">
+                    <span>Service Charge</span>
+                    <span>₹{{ bill.service_charge|floatformat:2 }}</span>
+                </div>
+                {% endif %}
+                {% if bill.discount > 0 %}
+                <div class="flex justify-between text-green-600">
+                    <span>Discount</span>
+                    <span>-₹{{ bill.discount|floatformat:2 }}</span>
+                </div>
+                {% endif %}
+                <div class="flex justify-between text-lg font-bold pt-2 border-t border-gray-300">
+                    <span>Grand Total</span>
+                    <span>₹{{ bill.grand_total|floatformat:2 }}</span>
+                </div>
+            </div>
+        </div>
+
+        {% if bill.is_paid %}
+        <!-- Payment info -->
+        <div class="px-6 py-3 bg-green-50 border-t border-green-200 text-center text-sm">
+            <span class="text-green-700 font-medium">PAID - {{ bill.get_payment_method_display }}</span>
+        </div>
+        {% endif %}
+
+        <!-- Footer -->
+        <div class="px-6 py-4 text-center text-xs text-gray-500 border-t border-gray-200">
+            {% if restaurant.gst_number %}
+            <p>GST No: {{ restaurant.gst_number }}</p>
+            {% endif %}
+            <p class="mt-2">Thank you for dining with us!</p>
+        </div>
+    </div>
+</body>
+
+</html>

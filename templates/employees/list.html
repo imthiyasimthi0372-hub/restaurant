@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Employees - Restaurant Manager{% endblock %}
+
+{% block page_title %}Employees{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-bold text-gray-900">Employees</h2>
+            <p class="text-gray-500">Manage your restaurant staff</p>
+        </div>
+        <a href="{% url 'employees:create' %}"
+            class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 transition shadow-sm">
+            <i class="fas fa-plus mr-2"></i>Add Employee
+        </a>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+        <form method="get" class="flex flex-col sm:flex-row gap-4">
+            <input type="text" name="search" value="{{ search }}" placeholder="Search employees..."
+                class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+            <select name="role" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                <option value="">All Roles</option>
+                {% for value, label in role_choices %}
+                {% if role == value %}
+                <option value="{{ value }}" selected>{{ label }}</option>
+                {% else %}
+                <option value="{{ value }}">{{ label }}</option>
+                {% endif %}
+                {% endfor %}
+            </select>
+            <button type="submit"
+                class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium">
+                <i class="fas fa-search mr-2"></i>Filter
+            </button>
+        </form>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Employee</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Role</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Contact</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Joined</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+                {% for emp in employees %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center">
+                            <div
+                                class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-medium mr-3">
+                                {{ emp.user.first_name|slice:":1"|upper }}{{ emp.user.last_name|slice:":1"|upper }}
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-900">{{ emp.user.get_full_name|default:emp.user.username
+                                    }}</p>
+                                <p class="text-sm text-gray-500">{{ emp.user.username }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4"><span
+                            class="px-2 py-1 bg-indigo-100 text-indigo-800 rounded-full text-xs font-medium">{{
+                            emp.get_role_display }}</span></td>
+                    <td class="px-6 py-4 text-sm text-gray-600">{{ emp.user.email }}<br>{{ emp.user.phone|default:"-" }}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ emp.joining_date|date:"M d, Y" }}</td>
+                    <td class="px-6 py-4">
+                        <span
+                            class="px-2 py-1 rounded-full text-xs font-medium {% if emp.is_active %}bg-green-100 text-green-800{% else %}bg-gray-100 text-gray-600{% endif %}">
+                            {% if emp.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <a href="{% url 'employees:update' emp.pk %}"
+                            class="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg inline-block"><i
+                                class="fas fa-edit"></i></a>
+                        <a href="{% url 'employees:toggle' emp.pk %}"
+                            class="p-2 text-gray-500 hover:text-yellow-600 hover:bg-yellow-50 rounded-lg inline-block"><i
+                                class="fas fa-power-off"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="px-6 py-12 text-center text-gray-500"><i
+                            class="fas fa-user-tie text-4xl text-gray-300 mb-3"></i>
+                        <p>No employees found</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

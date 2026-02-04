@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Customers - Restaurant Manager{% endblock %}
+{% block page_title %}Customers{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-bold text-gray-900">Customers</h2>
+            <p class="text-gray-500">Manage customer records</p>
+        </div>
+        <a href="{% url 'customers:create' %}"
+            class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 transition shadow-sm"><i
+                class="fas fa-plus mr-2"></i>Add Customer</a>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+        <form method="get" class="flex gap-4">
+            <input type="text" name="search" value="{{ search }}" placeholder="Search by name, phone, email..."
+                class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+            <button type="submit"
+                class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium"><i
+                    class="fas fa-search mr-2"></i>Search</button>
+        </form>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Contact</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Visits</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Joined</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+                {% for customer in customers %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 font-medium text-gray-900">{{ customer.name }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">{{ customer.phone }}<br>{{ customer.email|default:"-" }}
+                    </td>
+                    <td class="px-6 py-4"><span
+                            class="px-2 py-1 bg-indigo-100 text-indigo-800 rounded-full text-xs font-medium">{{
+                            customer.visit_count }}</span></td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ customer.created_at|date:"M d, Y" }}</td>
+                    <td class="px-6 py-4 text-right">
+                        <a href="{% url 'customers:history' customer.pk %}"
+                            class="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg inline-block"><i
+                                class="fas fa-history"></i></a>
+                        <a href="{% url 'customers:update' customer.pk %}"
+                            class="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg inline-block"><i
+                                class="fas fa-edit"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="px-6 py-12 text-center text-gray-500"><i
+                            class="fas fa-users text-4xl text-gray-300 mb-3"></i>
+                        <p>No customers found</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
